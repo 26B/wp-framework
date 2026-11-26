@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file, per [the Ke
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-11-26
+
+### Added
+
+- Synced with upstream `10up/wp-framework` 1.4.0.
+- `vendor/bin/tenup-framework-generate-class-cache <dir> [<dir> …]` builds a class-loader cache at build time, and `get_classes()` reads it on any host, WordPress VIP included. Discovery runs as before when there's no prebuilt cache.
+
+### Changed
+
+- Minimum required PHP version is now 8.2.
+
 ## [1.7.0] - 2026-04-16
 
 ### Added
