@@ -14,6 +14,7 @@ All notable changes to this project will be documented in this file, per [the Ke
 ### Changed
 
 - Minimum required PHP version is now 8.2.
+- Code style and static analysis are clean again (PHPCS and PHPStan level 10). Meta filter values are escaped before being added to the query.
 - Updated development dependencies (PHPStan 2.3, Slevomat 8.22, `spatie/php-structure-discoverer` 2.4, Illuminate 13). Dropped the pinned `phpcompatibility/php-compatibility` dev branch that blocked `composer update`.
 
 ## [1.7.0] - 2026-04-16
