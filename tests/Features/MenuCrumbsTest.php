@@ -72,6 +72,7 @@ class MenuCrumbsTest extends TestCase {
 		Functions\when( 'get_bloginfo' )->justReturn( 'Example' );
 		Functions\when( 'get_current_blog_id' )->justReturn( 1 );
 		Functions\when( 'is_multisite' )->justReturn( $is_multisite );
+		Functions\when( 'is_front_page' )->justReturn( false );
 		Functions\when( 'is_singular' )->justReturn( false );
 		Functions\when( 'get_post_type' )->justReturn( 'post' );
 		Functions\when( 'get_the_title' )->justReturn( 'Post title' );
@@ -226,5 +227,99 @@ class MenuCrumbsTest extends TestCase {
 			array_column( $crumbs, 'title' )
 		);
 		$this->assertSame( 'https://network.example.com', $crumbs[0]['url'] );
+		$this->assertSame( 2, $crumbs[0]['blog_id'] );
+		$this->assertSame( 1, $crumbs[1]['blog_id'] );
+	}
+
+	/**
+	 * Test a post type archive without an object ID matches on its type.
+	 *
+	 * Archive items created through code (WP-CLI, theme setup) are stored with object_id 0.
+	 *
+	 * @return void
+	 */
+	public function test_it_matches_a_post_type_archive_without_an_object_id() {
+		$post_type       = new PostType();
+		$post_type->name = 'session';
+
+		$menu_items = [
+			$this->menu_item( 10, 0, 'Agenda', 'https://example.com/agenda/', 0, 'session', 'post_type_archive' ),
+		];
+
+		$this->stub_wordpress( $menu_items, $post_type );
+
+		$crumbs = MenuCrumbs::get_crumbs( 'primary' );
+
+		$this->assertSame(
+			[ 'Example', 'Agenda' ],
+			array_column( $crumbs, 'title' )
+		);
+	}
+
+	/**
+	 * Test a post type archive with the admin placeholder object ID matches.
+	 *
+	 * Archive items created through the admin are stored with a negative object_id.
+	 *
+	 * @return void
+	 */
+	public function test_it_matches_a_post_type_archive_with_a_placeholder_object_id() {
+		$post_type       = new PostType();
+		$post_type->name = 'session';
+
+		$menu_items = [
+			$this->menu_item( 10, 0, 'Agenda', 'https://example.com/agenda/', -1, 'session', 'post_type_archive' ),
+		];
+
+		$this->stub_wordpress( $menu_items, $post_type );
+
+		$crumbs = MenuCrumbs::get_crumbs( 'primary' );
+
+		$this->assertSame(
+			[ 'Example', 'Agenda' ],
+			array_column( $crumbs, 'title' )
+		);
+	}
+
+	/**
+	 * Test archive items for other post types are not matched.
+	 *
+	 * @return void
+	 */
+	public function test_it_ignores_archive_items_for_other_post_types() {
+		$post_type       = new PostType();
+		$post_type->name = 'session';
+
+		$menu_items = [
+			$this->menu_item( 10, 0, 'Events', 'https://example.com/events/', -1, 'event', 'post_type_archive' ),
+		];
+
+		$this->stub_wordpress( $menu_items, $post_type );
+
+		$this->assertSame( [], MenuCrumbs::get_crumbs( 'primary' ) );
+	}
+
+	/**
+	 * Test the front page only gets the homepage crumb.
+	 *
+	 * @return void
+	 */
+	public function test_it_returns_only_the_homepage_on_the_front_page() {
+		$post     = new Post();
+		$post->ID = 4;
+
+		$menu_items = [
+			$this->menu_item( 10, 0, 'Homepage', 'https://example.com/', 4, 'page', 'post_type' ),
+		];
+
+		$this->stub_wordpress( $menu_items, $post );
+
+		Functions\when( 'is_front_page' )->justReturn( true );
+
+		$crumbs = MenuCrumbs::get_crumbs( 'primary' );
+
+		$this->assertCount( 1, $crumbs );
+		$this->assertSame( 'Example', $crumbs[0]['title'] );
+		$this->assertTrue( $crumbs[0]['homepage'] );
 	}
 }

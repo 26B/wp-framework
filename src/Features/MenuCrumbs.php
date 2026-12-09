@@ -48,14 +48,14 @@ class MenuCrumbs {
 	/**
 	 * Get crumbs from a menu.
 	 *
-	 * @param string $menu_name      Menu name.
+	 * @param string $location       Menu location (theme location).
 	 * @param bool   $network_origin Whether to include network origin (main site) in crumbs.
 	 * @return array<int, Crumb>     Crumbs array.
 	 */
-	public static function get_crumbs( string $menu_name, bool $network_origin = false ): array {
+	public static function get_crumbs( string $location, bool $network_origin = false ): array {
 
-		// No menu name, no crumbs.
-		if ( empty( $menu_name ) ) {
+		// No location, no crumbs.
+		if ( empty( $location ) ) {
 			return [];
 		}
 
@@ -89,15 +89,17 @@ class MenuCrumbs {
 			$item_type = "{$item_type}_archive";
 		}
 
-		// Get crumbs from menu.
-		$crumbs = self::get_menu_path( $menu_name, $object_id, $object_type, $item_type );
+		$is_front_page = \is_front_page();
+
+		// Get crumbs from menu. The front page is the homepage crumb, so it needs no menu path.
+		$crumbs = $is_front_page ? [] : self::get_menu_path( $location, $object_id, $object_type, $item_type );
 
 		// Current single post.
-		if ( \is_singular() && empty( $crumbs ) ) {
+		if ( ! $is_front_page && \is_singular() && empty( $crumbs ) ) {
 			$post_type = \get_post_type();
 
 			$crumbs = [
-				...self::get_menu_path( $menu_name, null, is_string( $post_type ) ? $post_type : '', 'post_type_archive' ),
+				...self::get_menu_path( $location, null, is_string( $post_type ) ? $post_type : '', 'post_type_archive' ),
 				[
 					'title' => \get_the_title( (int) $object_id ),
 					'url'   => (string) \get_permalink( (int) $object_id ),
@@ -106,7 +108,7 @@ class MenuCrumbs {
 		}
 
 		// No breadcrumbs if we don't have anything here.
-		if ( empty( $crumbs ) ) {
+		if ( empty( $crumbs ) && ! $is_front_page ) {
 			return [];
 		}
 
@@ -153,7 +155,7 @@ class MenuCrumbs {
 					'title'    => $main_site->blogname,
 					'url'      => network_home_url(),
 					'homepage' => true,
-					'blog_id'  => 1, // TODO: main site might not be ID 1.
+					'blog_id'  => $main_site_id,
 				],
 				...$crumbs,
 			];
@@ -165,15 +167,15 @@ class MenuCrumbs {
 	/**
 	 * Get menu path recursively.
 	 *
-	 * @param string   $menu_name   Menu name.
+	 * @param string   $location    Menu location (theme location).
 	 * @param int|null $object_id   Object ID.
 	 * @param string   $object_type Object type.
 	 * @param string   $item_type   Menu item type.
 	 * @return array<int, Crumb>    Crumbs array.
 	 */
-	private static function get_menu_path( string $menu_name, ?int $object_id, string $object_type, string $item_type ): array {
+	private static function get_menu_path( string $location, ?int $object_id, string $object_type, string $item_type ): array {
 		$locations  = \get_nav_menu_locations();
-		$menu_id    = $locations[ $menu_name ] ?? 0;
+		$menu_id    = $locations[ $location ] ?? 0;
 		$menu_items = \wp_get_nav_menu_items( $menu_id );
 
 		$menu_items = is_array( $menu_items ) ? $menu_items : [];
@@ -214,7 +216,7 @@ class MenuCrumbs {
 	private static function get_menu_path_recursive( ?int $object_id, string $object_type, string $item_type, array $items ): array {
 		foreach ( $items as $item ) {
 			if (
-				( $item['object_id'] === $object_id || $item['object_id'] < 0 )
+				( null === $object_id || $item['object_id'] === $object_id )
 				&& $item['object_type'] === $object_type
 				&& $item['item_type'] === $item_type
 			) {
