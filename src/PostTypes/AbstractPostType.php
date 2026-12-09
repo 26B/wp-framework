@@ -245,6 +245,7 @@ abstract class AbstractPostType implements ModuleInterface {
 	 */
 	public function register_post_type() {
 		register_post_type(
+			// @phpstan-ignore argument.type (Post type names are sanitized by WordPress on registration.)
 			$this->get_name(),
 			$this->get_options()
 		);

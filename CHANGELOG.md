@@ -4,6 +4,30 @@ All notable changes to this project will be documented in this file, per [the Ke
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-09
+
+### Added
+
+- Synced with upstream `10up/wp-framework` 1.4.0: build-time class-loader cache, documentation, and PHPCS test exceptions.
+- `vendor/bin/tenup-framework-generate-class-cache <dir> [<dir> …]` builds a class-loader cache at build time, and `get_classes()` reads it on any host, WordPress VIP included. Discovery runs as before when there's no prebuilt cache.
+- `Features\MenuCrumbs` builds breadcrumbs from a navigation menu location. It resolves posts, terms and post type archives, adds optional network-origin crumbs on multisite, and returns only the homepage crumb on the front page.
+
+### Changed
+
+- Minimum required PHP version is now 8.2.
+- Updated development dependencies (PHPStan 2.3, Slevomat 8.22, `spatie/php-structure-discoverer` 2.4, Illuminate 13). Dropped the pinned `phpcompatibility/php-compatibility` dev branch that blocked `composer update`.
+
+### Fixed
+
+- Post type archive menu items are resolved whether their object ID is the admin placeholder (`-1`) or `0`, as stored by WP-CLI and programmatic menu creation.
+- The multisite main-site crumb reports the actual main site ID instead of a hardcoded `1`.
+- The front page returns a single homepage crumb instead of the homepage plus a duplicate front page crumb.
+- Code style and static analysis issues across `Env`, `Facades\WordPress`, `Filters\QueryFilters` and `Filters\RunOnce`; PHPCS and PHPStan level 10 are clean again.
+
+### Security
+
+- Meta filter values are escaped before being interpolated into the `Filters\QueryFilters` SQL.
+
 ## [1.7.0] - 2026-04-16
 
 ### Added

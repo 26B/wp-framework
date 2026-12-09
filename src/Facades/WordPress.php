@@ -1,4 +1,11 @@
 <?php
+/**
+ * Facade for WordPress functions with optional plugin support.
+ *
+ * @package TenupFramework\Facades
+ */
+
+declare(strict_types = 1);
 
 namespace TenupFramework\Facades;
 
@@ -20,12 +27,17 @@ class WordPress {
 	 *
 	 * @return string
 	 */
-	public static function get_home_url() : string {
+	public static function get_home_url(): string {
 
 		// If Polylang is active, use the Polylang home URL function.
 		if ( function_exists( 'pll_home_url' ) ) {
+			// @phpstan-ignore function.notFound
 			$slug = pll_current_language( 'slug' );
-			if ( $slug !== pll_default_language( 'slug' ) ) {
+
+			// @phpstan-ignore function.notFound
+			$default_slug = pll_default_language( 'slug' );
+
+			if ( is_string( $slug ) && $default_slug !== $slug ) {
 				return home_url( $slug . '/' );
 			}
 		}
@@ -41,15 +53,21 @@ class WordPress {
 	 *
 	 * @return string
 	 */
-	public static function get_locale() : string {
+	public static function get_locale(): string {
 
 		// If Polylang is active, use the Polylang pll_current_language function.
 		if ( function_exists( 'pll_current_language' ) ) {
+			// @phpstan-ignore function.notFound
 			$locale = pll_current_language( 'locale' );
-			if ( $locale ) {
+
+			if ( is_string( $locale ) && '' !== $locale ) {
 				return $locale;
 			}
-			return pll_default_language( 'locale' );
+
+			// @phpstan-ignore function.notFound
+			$default_locale = pll_default_language( 'locale' );
+
+			return is_string( $default_locale ) && '' !== $default_locale ? $default_locale : get_locale();
 		}
 
 		// Otherwise, return the default locale.
@@ -63,19 +81,22 @@ class WordPress {
 	 *
 	 * @return string
 	 */
-	public static function get_default_locale() : string {
+	public static function get_default_locale(): string {
 
 		// If Polylang is active, use the Polylang pll_default_language function.
 		if ( function_exists( 'pll_default_language' ) ) {
+			// @phpstan-ignore function.notFound
 			$default = pll_default_language( 'locale' );
-			if ( $default ) {
+
+			if ( is_string( $default ) && '' !== $default ) {
 				return $default;
 			}
 		}
 
 		if ( is_plugin_active( 'unbabble/unbabble.php' ) && class_exists( 'TwentySixB\WP\Plugin\Unbabble\LangInterface' ) ) {
 			$default = \TwentySixB\WP\Plugin\Unbabble\LangInterface::get_default_language();
-			if ( $default ) {
+
+			if ( is_string( $default ) && '' !== $default ) {
 				return $default;
 			}
 		}

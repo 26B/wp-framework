@@ -1,4 +1,11 @@
 <?php
+/**
+ * WordPress environment helpers.
+ *
+ * @package TenupFramework
+ */
+
+declare(strict_types = 1);
 
 namespace TenupFramework;
 
@@ -16,7 +23,7 @@ class Env {
 	 * @since 1.7.0
 	 * @return string
 	 */
-	public static function get() : string {
+	public static function get(): string {
 
 		return \wp_get_environment_type();
 	}
@@ -27,7 +34,7 @@ class Env {
 	 * @since 1.7.0
 	 * @return bool
 	 */
-	public static function is_local() : bool {
+	public static function is_local(): bool {
 		return static::is( 'local' );
 	}
 
@@ -37,7 +44,7 @@ class Env {
 	 * @since 1.7.0
 	 * @return bool
 	 */
-	public static function is_development() : bool {
+	public static function is_development(): bool {
 		return static::is( 'development' );
 	}
 
@@ -47,7 +54,7 @@ class Env {
 	 * @since 1.7.0
 	 * @return bool
 	 */
-	public static function is_staging() : bool {
+	public static function is_staging(): bool {
 		return static::is( 'staging' );
 	}
 
@@ -57,7 +64,7 @@ class Env {
 	 * @since 1.7.0
 	 * @return bool
 	 */
-	public static function is_production() : bool {
+	public static function is_production(): bool {
 		return static::is( 'production' );
 	}
 
@@ -68,7 +75,7 @@ class Env {
 	 * @param  string ...$envs Environments to check against.
 	 * @return boolean
 	 */
-	public static function in( string ...$envs ) : bool {
+	public static function in( string ...$envs ): bool {
 
 		if ( in_array( static::get(), $envs, true ) ) {
 			return true;
@@ -84,7 +91,7 @@ class Env {
 	 * @param string $env Environment to check against.
 	 * @return bool
 	 */
-	public static function is( string $env ) : bool {
+	public static function is( string $env ): bool {
 		return static::get() === $env;
 	}
 }
